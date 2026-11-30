@@ -9,7 +9,7 @@ import pathlib, re, sys, zipfile
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 NAME = "pmtopbar"
-EXCLUDE_DIRS = {"docs", "bin", "dist", ".git", ".github"}
+EXCLUDE_DIRS = {"docs", "bin", "dist", "tests", ".git", ".github"}
 EXCLUDE_FILES = {".gitignore", ".gitattributes", "config.xml"}
 
 src = (ROOT / f"{NAME}.php").read_text(encoding="utf-8")

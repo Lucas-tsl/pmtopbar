@@ -108,13 +108,34 @@ L'adresse de cette documentation est aussi affichée dans la page de réglages d
 ## Structure
 
 ```
-pmtopbar.php                    classe du module : installation, réglages, hooks displayHeader / displayBanner
-views/templates/hook/topbar.tpl gabarit de la barre
-views/css/pmtopbar.css          styles (une ligne, mobile, réduction des animations)
-views/js/pmtopbar.js            chevrons, balayage, défilement automatique
-bin/build.py                    construction du zip de release
-docs/screenshots/               captures de la documentation
+pmtopbar.php                              point d'entrée : installation, hooks displayHeader / displayBanner
+classes/PmTopBarSettings.php              schéma unique des réglages (type, défaut, multilingue) + lecture / écriture
+classes/PmTopBarValidator.php             validation et normalisation d'une saisie selon son type (pur)
+classes/PmTopBarHtmlCleaner.php           nettoyage du HTML collé, détection d'un message vide (pur)
+classes/PmTopBarInfobannerImport.php      reprise du message et de la couleur du module infobanner
+classes/PmTopBarSlidesPresenter.php       réglages → variables du gabarit (pur)
+classes/PmTopBarSettingsForm.php          page de réglages du back-office (HelperForm)
+views/templates/hook/topbar.tpl           gabarit de la barre
+views/css/pmtopbar.css                    styles (une ligne, mobile, réduction des animations)
+views/js/pmtopbar.js                      chevrons, balayage, défilement automatique
+tests/run.php                             tests de la logique pure, sans PrestaShop
+bin/build.py                              construction du zip de release
+docs/screenshots/                         captures de la documentation
 ```
+
+Ajouter un réglage : une ligne dans `PmTopBarSettings::fields()` (installation, désinstallation,
+enregistrement et valeurs du formulaire suivent), son libellé dans `PmTopBarSettingsForm::inputs()`,
+puis son usage dans `PmTopBarSlidesPresenter` et le gabarit.
+
+## Tests
+
+```bash
+php tests/run.php        # validation, nettoyage HTML, import infobanner, diapositives — sans PrestaShop
+```
+
+Testé aussi dans une boutique PrestaShop 8.2.7 / PHP 8.1 : installation, désinstallation, reprise
+d'infobanner, rendu, et navigateur (Playwright, 390 / 768 / 1366 px : chevrons, clavier, balayage,
+défilement automatique, pause au survol, non fixe au défilement).
 
 ## Auteur et licence
 

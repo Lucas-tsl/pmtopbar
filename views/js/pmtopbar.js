@@ -13,66 +13,49 @@ PHYSIOMINS — Barre d'information défilante (module pmtopbar)
     var slides = root.querySelectorAll('.pm-topbar__slide');
     if (slides.length < 2) return;
 
-    var prev = root.querySelector('.pm-topbar__nav--prev');
-    var next = root.querySelector('.pm-topbar__nav--next');
-    var interval = parseInt(root.getAttribute('data-interval'), 10) || 0;
+    var delay = (parseInt(root.getAttribute('data-interval'), 10) || 0) * 1000;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var index = 0;
-    var timer = null;
-    var paused = false;
-    var manual = false;
+    var index = 0, timer = null, paused = false, manual = false, x0 = null;
 
-    function go(i) {
+    function show(i) {
       slides[index].classList.remove('is-active');
       slides[index].setAttribute('aria-hidden', 'true');
       index = (i + slides.length) % slides.length;
       slides[index].classList.add('is-active');
       slides[index].removeAttribute('aria-hidden');
-      var bg = slides[index].getAttribute('data-bg');
-      if (bg) root.style.backgroundColor = bg;
+      root.style.backgroundColor = slides[index].getAttribute('data-bg') || root.style.backgroundColor;
     }
 
-    function stop() {
-      if (timer) { clearInterval(timer); timer = null; }
+    // (re)lance le minuteur seulement si rien ne s'y oppose
+    function play() {
+      clearInterval(timer);
+      timer = delay && !reduce && !paused && !manual && !document.hidden
+        ? setInterval(function () { show(index + 1); }, delay)
+        : null;
     }
 
-    function start() {
-      stop();
-      if (interval > 0 && !reduce && !paused && !manual && !document.hidden) {
-        timer = setInterval(function () { go(index + 1); }, interval * 1000);
-      }
-    }
+    function pause(on) { paused = on; play(); }
 
-    // navigation par le visiteur : on ne relance plus le défilement automatique
-    function userGo(step) {
-      manual = true;
-      stop();
-      go(index + step);
-    }
+    // navigation par le visiteur : le défilement automatique ne reprend plus
+    function step(n) { manual = true; play(); show(index + n); }
 
-    if (prev) prev.addEventListener('click', function () { userGo(-1); });
-    if (next) next.addEventListener('click', function () { userGo(1); });
-
-    root.addEventListener('mouseenter', function () { paused = true; stop(); });
-    root.addEventListener('mouseleave', function () { paused = false; start(); });
-    root.addEventListener('focusin', function () { paused = true; stop(); });
-    root.addEventListener('focusout', function (e) {
-      if (!root.contains(e.relatedTarget)) { paused = false; start(); }
+    root.addEventListener('click', function (e) {
+      var nav = e.target.closest('.pm-topbar__nav');
+      if (nav) step(nav.classList.contains('pm-topbar__nav--prev') ? -1 : 1);
     });
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) { stop(); } else { start(); }
-    });
-
-    var x0 = null;
+    root.addEventListener('mouseenter', function () { pause(true); });
+    root.addEventListener('mouseleave', function () { pause(false); });
+    root.addEventListener('focusin', function () { pause(true); });
+    root.addEventListener('focusout', function (e) { if (!root.contains(e.relatedTarget)) pause(false); });
+    document.addEventListener('visibilitychange', play);
     root.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; }, { passive: true });
     root.addEventListener('touchend', function (e) {
-      if (x0 === null) return;
-      var dx = e.changedTouches[0].clientX - x0;
+      var dx = x0 === null ? 0 : e.changedTouches[0].clientX - x0;
       x0 = null;
-      if (Math.abs(dx) > 40) userGo(dx < 0 ? 1 : -1);
+      if (Math.abs(dx) > 40) step(dx < 0 ? 1 : -1);
     }, { passive: true });
 
-    start();
+    play();
   }
 
   function boot() {
@@ -80,6 +63,6 @@ PHYSIOMINS — Barre d'information défilante (module pmtopbar)
     if (root) init(root);
   }
 
-  if (document.readyState === 'loading') { document.addEventListener('DOMContentLoaded', boot); }
-  else { boot(); }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+  else boot();
 })();
