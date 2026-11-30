@@ -62,7 +62,7 @@ class PmTopBar extends Module
 
     public function getContent()
     {
-        return (new PmTopBarSettingsForm($this))->render();
+        return (new PmTopBarSettingsForm($this, $this->table, $this->identifier))->render();
     }
 
     public function hookDisplayHeader($params)

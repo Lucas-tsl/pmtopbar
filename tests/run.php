@@ -82,5 +82,12 @@ $f = PmTopBarSettings::fields();
 check('14 réglages', count($f), 14);
 check('clés multilingues', array_keys(array_filter($f, function ($d) { return !empty($d[2]); })), ['RATING_TEXT', 'RATING_TEXT_SHORT', 'MSG_1', 'MSG_2', 'MSG_3', 'MSG_4']);
 
+// --- Accès au module depuis les classes : seulement ses membres publics (PS 1.7 et 8)
+$public = ['displayName', 'version', 'name', 'tab', 'l', 'displayError', 'displayConfirmation'];
+foreach (glob(__DIR__ . '/../classes/*.php') as $file) {
+    preg_match_all('/\$this->module->([a-zA-Z_]+)/', file_get_contents($file), $m);
+    check('membres publics seulement dans ' . basename($file), array_values(array_diff(array_unique($m[1]), $public)), []);
+}
+
 echo PHP_EOL . ($failures ? "$failures échec(s)" : 'Tous les tests passent') . PHP_EOL;
 exit($failures ? 1 : 0);

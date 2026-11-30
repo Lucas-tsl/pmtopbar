@@ -17,9 +17,15 @@ class PmTopBarSettingsForm
     /** @var PmTopBar */
     private $module;
 
-    public function __construct(PmTopBar $module)
+    /** @var string Module::$table et Module::$identifier sont protégées : le module les transmet */
+    private $table;
+    private $identifier;
+
+    public function __construct(PmTopBar $module, $table, $identifier)
     {
         $this->module = $module;
+        $this->table = $table;
+        $this->identifier = $identifier;
     }
 
     /** Traite l'envoi du formulaire et affiche la page. */
@@ -139,8 +145,8 @@ class PmTopBarSettingsForm
         $helper = new HelperForm();
         $helper->show_toolbar = false;
         $helper->module = $this->module;
-        $helper->table = $this->module->table;
-        $helper->identifier = $this->module->identifier;
+        $helper->table = $this->table;
+        $helper->identifier = $this->identifier;
         $helper->default_form_language = (int) Configuration::get('PS_LANG_DEFAULT');
         $helper->allow_employee_form_lang = (int) Configuration::get('PS_BO_ALLOW_EMPLOYEE_FORM_LANG');
         $helper->submit_action = self::SUBMIT;
