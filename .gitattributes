@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.png binary
+# exclus de l'archive « Source code » de GitHub (le zip de release est construit par bin/build.py)
+/docs export-ignore
+/bin export-ignore
+/.gitattributes export-ignore
+/.gitignore export-ignore

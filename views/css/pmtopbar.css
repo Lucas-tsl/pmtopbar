@@ -1,0 +1,131 @@
+/* ==========================================================================
+   Physiomins — Barre d'information défilante (module pmtopbar)
+   @author Lucas Troteseil <https://lucas-troteseil.fr/> · AFL-3.0
+   Une seule ligne, non fixe au défilement. Charte du thème : montserrat,
+   angles droits. Les couleurs viennent des réglages du module.
+   ========================================================================== */
+.pm-topbar{
+    position: relative;
+    overflow: hidden;
+    color: var(--pmtb-text, #000);
+    font-size: .8125rem;
+    line-height: 1.3;
+    text-align: center;
+    transition: background-color .4s ease;
+}
+.pm-topbar__track{
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+/* diapositives empilées : la barre prend la hauteur de la plus haute, sans saut */
+.pm-topbar__slide{
+    grid-area: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    padding: .375rem 1rem;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .4s ease, visibility 0s linear .4s;
+}
+.pm-topbar--multi .pm-topbar__slide{ padding-left: 2.75rem; padding-right: 2.75rem; }
+.pm-topbar__slide.is-active{
+    opacity: 1;
+    visibility: visible;
+    transition: opacity .4s ease;
+}
+
+.pm-topbar__content{
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: .25rem .5rem;
+    margin: 0;
+    color: inherit;
+    text-decoration: none;
+}
+a.pm-topbar__content:hover,
+a.pm-topbar__content:focus{ color: inherit; }
+a.pm-topbar__content:hover .pm-topbar__text{ text-decoration: underline; }
+
+/* messages saisis dans le BO */
+.pm-topbar__html{ display: block; }
+.pm-topbar__html p,
+.pm-topbar__html div{ margin: 0; }
+.pm-topbar__html a{ color: inherit; text-decoration: underline; }
+.pm-topbar__html strong,
+.pm-topbar__html b{ font-family: montserrat-bold, sans-serif; font-weight: 700; }
+
+/* étoiles : fond à 30 %, remplissage proportionnel à la note */
+.pm-topbar__stars{
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    color: var(--pmtb-stars, #000);
+    line-height: 0;
+}
+.pm-topbar__stars-bg,
+.pm-topbar__stars-fg{ display: inline-flex; gap: 1px; }
+.pm-topbar__stars-bg{ opacity: .3; }
+.pm-topbar__stars-fg{
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    overflow: hidden;
+    white-space: nowrap;
+}
+.pm-topbar__stars svg{ width: 14px; height: 14px; flex: none; fill: currentColor; }
+.pm-topbar__score{ font-family: montserrat-bold, sans-serif; font-weight: 700; }
+.pm-topbar__text--short{ display: none; }
+
+/* chevrons */
+.pm-topbar__nav{
+    position: absolute;
+    top: 50%;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+    transform: translateY(-50%);
+}
+.pm-topbar__nav svg{ fill: currentColor; }
+.pm-topbar__nav--prev{ left: .25rem; }
+.pm-topbar__nav--next{ right: .25rem; }
+.pm-topbar__nav:hover{ opacity: .7; }
+.pm-topbar__nav:focus-visible,
+a.pm-topbar__content:focus-visible{ outline: 2px solid currentColor; outline-offset: -3px; }
+
+/* ---------- mobile : une ligne, marges réduites ---------- */
+@media (max-width: 767.98px){
+    .pm-topbar{ font-size: .75rem; }
+    .pm-topbar__slide{ min-height: 32px; padding-top: .25rem; padding-bottom: .25rem; }
+    .pm-topbar--multi .pm-topbar__slide{ padding-left: 2.25rem; padding-right: 2.25rem; }
+    .pm-topbar__nav{ width: 32px; height: 32px; }
+    .pm-topbar__nav--prev{ left: 0; }
+    .pm-topbar__nav--next{ right: 0; }
+    .pm-topbar__stars svg{ width: 12px; height: 12px; }
+    .pm-topbar__content{ flex-wrap: nowrap; white-space: nowrap; }
+    .pm-topbar__html{ white-space: normal; }
+    .pm-topbar__text--long{ display: none; }
+    .pm-topbar__text--short{ display: inline; }
+}
+
+@media (prefers-reduced-motion: reduce){
+    .pm-topbar,
+    .pm-topbar__slide,
+    .pm-topbar__slide.is-active{ transition: none; }
+}

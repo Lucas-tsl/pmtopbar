@@ -1,0 +1,5 @@
+/dist/
+config.xml
+config_*.xml
+.DS_Store
+Thumbs.db
