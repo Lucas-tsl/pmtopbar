@@ -2,6 +2,12 @@
 
 Format inspiré de [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/), versions [SemVer](https://semver.org/lang/fr/).
 
+## [1.0.2] - 2026-11-30
+
+### Modifié
+- Dans la page de réglages, la mention de l'auteur et le lien vers la documentation passent sous le
+  formulaire, en petit texte gris. Les réglages restent seuls en haut de la page.
+
 ## [1.0.1] - 2026-11-30
 
 ### Modifié

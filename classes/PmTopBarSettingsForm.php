@@ -33,7 +33,19 @@ class PmTopBarSettingsForm
     {
         $message = Tools::isSubmit(self::SUBMIT) ? $this->process() : '';
 
-        return $message . $this->helper()->generateForm([$this->form()]);
+        return $message . $this->helper()->generateForm([$this->form()]) . $this->credit();
+    }
+
+    /** Mention de l'auteur et lien vers la documentation, discrets, sous le formulaire. */
+    private function credit()
+    {
+        $link = '<a href="%s" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline">%s</a>';
+
+        return '<p class="text-muted small text-center" style="margin-top:8px;opacity:.8">' . sprintf(
+            $this->l('Module créé par %1$s · %2$s'),
+            sprintf($link, PmTopBar::AUTHOR_URL, 'Lucas Troteseil'),
+            sprintf($link, PmTopBar::DOC_URL, $this->l('Documentation'))
+        ) . '</p>';
     }
 
     private function process()
@@ -125,15 +137,9 @@ class PmTopBarSettingsForm
             }
             $fields[] = $field + (isset($in[3]) ? $in[3] : []);
         }
-        $link = '<a href="%s" target="_blank" rel="noopener">%s</a>';
 
         return ['form' => [
             'legend' => ['title' => $this->module->displayName . ' — v' . $this->module->version, 'icon' => 'icon-cogs'],
-            'description' => sprintf(
-                $this->l('Module créé par %1$s · %2$s'),
-                sprintf($link, PmTopBar::AUTHOR_URL, 'Lucas Troteseil'),
-                sprintf($link, PmTopBar::DOC_URL, $this->l('Documentation'))
-            ),
             'input' => $fields,
             'submit' => ['title' => $this->l('Enregistrer')],
         ]];
